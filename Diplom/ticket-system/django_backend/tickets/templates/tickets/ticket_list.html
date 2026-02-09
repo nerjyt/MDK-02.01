@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-1">Список тикетов</h1>
+    <div class="text-muted small">Управление заявками и задачами сотрудников</div>
+  </div>
+  <a class="btn btn-success" href="{% url 'ticket_create' %}">+ Создать тикет</a>
+</div>
+
+<form method="get" class="card shadow-sm mb-3">
+  <div class="card-body py-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label mb-1">Поиск</label>
+        <input type="text" name="q" value="{{ current_query }}" class="form-control" placeholder="Заголовок или описание">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label mb-1">Статус</label>
+        <select name="status" class="form-select">
+          <option value="">Все</option>
+          <option value="Новая" {% if current_status == "Новая" %}selected{% endif %}>Новая</option>
+          <option value="В работе" {% if current_status == "В работе" %}selected{% endif %}>В работе</option>
+          <option value="Закрыта" {% if current_status == "Закрыта" %}selected{% endif %}>Закрыта</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label mb-1">Приоритет</label>
+        <select name="priority" class="form-select">
+          <option value="">Все</option>
+          <option value="низкий" {% if current_priority == "низкий" %}selected{% endif %}>Низкий</option>
+          <option value="средний" {% if current_priority == "средний" %}selected{% endif %}>Средний</option>
+          <option value="высокий" {% if current_priority == "высокий" %}selected{% endif %}>Высокий</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label mb-1">Категория</label>
+        <select name="category" class="form-select">
+          <option value="">Все</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if current_category|add:"" == cat.id|add:"" %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 text-md-end mt-2 mt-md-0">
+        <button type="submit" class="btn btn-primary me-1">Применить</button>
+        <a href="{% url 'ticket_list' %}" class="btn btn-outline-secondary">Сбросить</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover table-borderless mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th scope="col" style="width: 140px;">Дата</th>
+          <th scope="col">Заголовок</th>
+          <th scope="col" style="width: 130px;">Статус</th>
+          <th scope="col" style="width: 130px;">Приоритет</th>
+          <th scope="col" style="width: 150px;">Категория</th>
+          <th scope="col" style="width: 180px;">Участники</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for ticket in tickets %}
+        <tr class="ticket-row" onclick="window.location='{% url 'ticket_detail' ticket.id %}';" style="cursor: pointer;">
+          <td>
+            <div class="d-flex">
+              <div class="ticket-row-accent me-2 ticket-priority-{{ ticket.priority }}"></div>
+              <div class="text-muted small">
+                {{ ticket.created_at|date:"d.m.Y" }}<br>{{ ticket.created_at|time:"H:i" }}
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="fw-semibold text-decoration-none text-body">{{ ticket.title }}</span>
+            <div class="small text-muted text-truncate" style="max-width: 420px;">{{ ticket.description|truncatechars:100 }}</div>
+          </td>
+          <td>
+            <span class="badge bg-info text-dark">{{ ticket.status }}</span>
+          </td>
+          <td>
+            <span class="badge ticket-badge-priority-{{ ticket.priority }}">{{ ticket.priority|capfirst }}</span>
+          </td>
+          <td>{{ ticket.category|default:"—" }}</td>
+          <td>
+            <div class="small">Автор: {{ ticket.user }}</div>
+            {% if ticket.assigned_to %}
+              <div class="small text-muted">Исполнитель: {{ ticket.assigned_to }}</div>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">Тикетов пока нет. Нажмите «Создать тикет», чтобы добавить первое обращение.</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

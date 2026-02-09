@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <h1 class="h4 mb-1">Тикет #{{ ticket.id }} — {{ ticket.title }}</h1>
+            <div class="text-muted small">Автор: {{ ticket.user }} • {{ ticket.created_at }}</div>
+          </div>
+          <div class="text-end">
+            <div class="mb-1">
+              <span class="badge bg-info text-dark">{{ ticket.status }}</span>
+            </div>
+            <div class="mb-1">
+              <span class="badge ticket-badge-priority-{{ ticket.priority }}">Приоритет: {{ ticket.priority }}</span>
+            </div>
+            <div class="small text-muted">Категория: {{ ticket.category|default:"—" }}</div>
+          </div>
+        </div>
+        <hr>
+        <p class="mb-0" style="white-space: pre-line;">{{ ticket.description }}</p>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h5 mb-0">Комментарии</h2>
+      <a class="btn btn-outline-primary btn-sm" href="{% url 'comment_create' ticket.id %}">Добавить комментарий</a>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        {% for comment in ticket.comments.all %}
+          <div class="mb-3 pb-3 border-bottom">
+            <div class="d-flex justify-content-between">
+              <strong>{{ comment.user }}</strong>
+              <span class="text-muted small">{{ comment.created_at }}</span>
+            </div>
+            <div>{{ comment.text }}</div>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">Комментариев пока нет.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <a class="btn btn-link" href="{% url 'ticket_list' %}">← Назад к списку</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
